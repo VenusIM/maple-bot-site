@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>메할일 숙제 봇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly guild helper, clear and practical
+   IDEA an autumn maple quest board pinned up in the guild hall
+   PICTURE the real evening digest card as it appears in Discord
+   COLOUR maple orange field, deep bark ink, gold accent, Discord slate for the card
+   TYPE Do Hyeon display + Noto Sans KR text
+   LAYOUT laptop: orange band with title left, digest card right; phone: title, card, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110e);--ink:light-dark(#22150c,#f6ede4);--soft:light-dark(#6b5444,#c7b3a2);--line:light-dark(#efe2d6,#33281f);--panel:light-dark(#fff6ee,#201914);--maple:#f0601c;--maple2:#c8410b;--gold:#ffc23d;--dc:#2b2d31;--dc2:#1e1f22;--dcink:#dbdee1;--dcsoft:#949ba4}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,76px)}
+h2{font-size:clamp(30px,4vw,42px);margin-bottom:20px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px}
+.hero{background:var(--maple);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative}
+.leaves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lead{font-size:clamp(18px,2vw,21px);max-width:30em;margin:18px 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.main{background:#fff;color:var(--maple2)}
+.btn.sub{border:2px solid rgba(255,255,255,.8);color:#fff}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn:hover{transform:translateY(-1px)}
+.note{font-size:14px;opacity:.9;margin-top:16px}
+.card{background:var(--dc);color:var(--dcink);border-radius:14px;padding:16px 16px 14px;box-shadow:0 18px 0 -6px rgba(0,0,0,.18);font-size:14px;line-height:1.5}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--maple);display:grid;place-items:center;flex:none}
+.bot{font-weight:700;color:#fff}
+.tag{background:#5865f2;color:#fff;font-size:11px;border-radius:4px;padding:0 5px;margin-left:4px}
+.time{color:var(--dcsoft);font-size:12px;margin-left:6px}
+.head{font-weight:700;font-size:17px;color:#fff;margin:2px 0}
+.embed{border-left:4px solid var(--gold);background:var(--dc2);border-radius:6px;padding:12px 14px;margin-top:8px}
+.quote{border-left:3px solid #4e5058;padding-left:8px;color:var(--dcink);margin:6px 0 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.f b{display:block;color:#fff}
+.sub2{color:var(--dcsoft);font-size:12.5px}
+.ment{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 3px}
+.ch b{color:#fff}
+.gauge{letter-spacing:1px;white-space:nowrap;overflow:hidden}
+.c{display:inline-block;width:11px;height:11px;border-radius:2px;background:#e3e5e8;margin-right:2px;vertical-align:-1px}
+.c.o{background:#f39b2d}.c.g{background:#3ba55d}
+.div{border-top:1px solid #3f4147;margin:8px 0}
+.sample{color:var(--dcsoft);font-size:12px;margin-top:8px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.rule ul{margin:8px 0 0;padding-left:20px}
+.rule li{margin-bottom:4px}
+.big{font-family:"Do Hyeon",sans-serif;font-size:26px;color:var(--maple)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.step{border-top:4px solid var(--maple);padding-top:16px}
+.step .n{font-family:"Do Hyeon",sans-serif;font-size:44px;line-height:1;color:var(--maple)}
+.step a{color:var(--maple2);font-weight:700}
+code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:500}
+td:first-child{white-space:nowrap}
+.data{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.check li{margin-bottom:8px}
+footer{background:#22150c;color:#f6ede4;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:860px){.hero .wrap,.two,.rules{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}td:first-child{white-space:normal}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.leaf{animation:fall 9s ease-in-out infinite alternate}}
+@keyframes fall{from{transform:translateY(-6px) rotate(-6deg)}to{transform:translateY(8px) rotate(8deg)}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <svg class="leaves" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div>
+      <h1>메할일</h1>
+      <p class="lead">디스코드 채널에 매일 저녁, 길드원들의 <b>메이플스토리 숙제</b>를 한 장으로 정리해 주는 봇이에요. 남은 일일·주간 숙제와 보스, 이번 주 성장까지 한눈에 볼 수 있어요.</p>
+      <div class="btns">
+        <a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1572165082920648724&amp;scope=bot+applications.commands&amp;permissions=52224">디스코드 서버에 초대하기</a>
+        <a class="btn sub" href="#guide">등록 가이드</a>
+      </div>
+      <p class="note">무료 · 이용자 본인의 NEXON Open API 키로 동작해요</p>
+    </div>
+
+    <div class="card" role="img" aria-label="저녁 정리 메시지 예시">
+      <div class="who">
+        <div class="ava"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#mapleleaf" fill="#fff"/></svg></div>
+        <div><span class="bot">메할일</span><span class="tag">앱</span><span class="time">오후 9:00</span></div>
+      </div>
+      <div class="head">📏 12/7 숙제 검사</div>
+      <div>✅ 제출 완료 <b>2명</b> · 📝 미제출 <b>3명</b></div>
+      <div class="embed">
+        <span class="ment">@단풍길드원</span>
+        <div class="quote">숙제 9개 남았어요. 보스들이 아직 줄 서서 기다리는 중</div>
+        <div class="grid3">
+          <div class="f"><b>📝 남은 숙제</b>9개<div class="sub2">본캐 6 · 부캐 3</div></div>
+          <div class="f"><b>🔥 전투력</b>3.33억<div class="sub2">+474.87만 (+1.4%)</div></div>
+          <div class="f"><b>📈 EXP</b>+14.33조</div>
+        </div>
+        <div class="ch"><b>🍁 단풍본캐</b></div>
+        <div>▸ 일일 퀘스트 <b>4개</b></div>
+        <div>▸ 몬스터파크 (1/2)</div>
+        <div>▸ [길드] 지하 수로</div>
+        <div>남은 주간 보스 <b>3</b></div>
+        <div class="gauge" data-g="9,12">⚔️ </div>
+        <div class="div"></div>
+        <div class="ch"><b>단풍부캐</b></div>
+        <div>✅ 주간 보스 완료</div>
+        <div class="gauge" data-g="12,12">⚔️ </div>
+      </div>
+      <div class="sample">예시 화면 · 캐릭터 이름과 수치는 샘플이에요</div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>누구의 무엇을 확인하나요</h2>
+    <div class="rules">
+      <div class="rule">
+        <div class="big">🍁 본캐</div>
+        <p>모든 숙제를 확인해요.</p>
+        <ul>
+          <li>일일 퀘스트, 몬스터파크(무료 2회), 주간 컨텐츠, 지하 수로</li>
+          <li>주간 보스(한 주 12마리 한도 기준)와 월간 보스</li>
+          <li>심볼이 만렙인 지역, 아직 레벨이 안 되는 지역의 일일 퀘스트는 제외</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <div class="big">⚔️ 부캐</div>
+        <p>보스만 확인해요.</p>
+        <ul>
+          <li>주간 보스(12마리 한도 기준)와 월간 보스</li>
+          <li>본캐는 고른 캐릭터 중 레벨이 가장 높은 캐릭터로 자동 지정, <code>/본캐</code>로 바꿀 수 있어요</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:20px;color:var(--soft)">게임 안의 <b>스케줄러에 등록한 항목</b>을 기준으로 확인해요. 매주 목요일부터는 본캐의 전투력·스탯·HEXA 변화와 EXP 성장 순위도 함께 보여줘요.</p>
+  </div>
+</section>
+
+<section class="band data" id="guide">
+  <div class="wrap">
+    <h2>등록 가이드</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>API 키 발급</h3><p><a href="https://openapi.nexon.com">openapi.nexon.com</a>에 로그인하고 마이 페이지에서 애플리케이션을 등록해요. 게임은 메이플스토리를 고르고, 발급된 API Key를 복사해요.</p></div>
+      <div class="step"><div class="n">2</div><h3>채널에서 /등록</h3><p>정리를 받을 채널에서 <code>/등록</code>을 입력하고 키를 붙여넣어요. 키 등록과 그 채널의 저녁 정리 참여가 한 번에 돼요.</p></div>
+      <div class="step"><div class="n">3</div><h3>캐릭터 선택</h3><p>이어서 나오는 목록에서 숙제를 확인할 캐릭터를 골라요. 매일 21시에 채널로 정리가 올라와요.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>명령어</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>명령어</th><th>설명</th></tr></thead>
+        <tbody id="cmds"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band data">
+  <div class="wrap two">
+    <div>
+      <h2>데이터와 개인정보</h2>
+      <ul class="check">
+        <li><b>NEXON Open API의 값만 사용해요.</b> 추정치 없이 스케줄러, 캐릭터 정보, 강화 기록 API가 돌려준 값으로 계산해요.</li>
+        <li><b>본인 계정 캐릭터만 조회돼요.</b> 스케줄러 API는 키 주인의 캐릭터만 돌려줘요.</li>
+        <li><b>API 키는 암호화해서 저장해요.</b> 등록 과정은 본인에게만 보이고, 키 값은 다시 보여주지 않아요.</li>
+        <li><b>언제든 삭제할 수 있어요.</b> <code>/탈퇴</code> 한 번이면 키, 캐릭터, 통계, 채널 참여 정보가 모두 지워져요.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>필요한 권한</h2>
+      <p>봇은 정리를 올릴 채널에서 <b>채널 보기, 메시지 보내기, 링크 첨부, 파일 첨부</b> 권한만 사용해요. 정리 메시지는 사람을 호출하는 알림 없이 올라가요.</p>
+      <p style="color:var(--soft)">메할일은 넥슨과 관련 없는 개인 제작 서비스예요. 게임 데이터의 권리는 NEXON Korea에 있어요.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <span>메할일 · 메이플스토리 숙제 정리 디스코드 봇</span>
+    <span>Data based on NEXON Open API</span>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="mapleleaf" viewBox="0 0 24 24"><path d="M12 1l2 4.5 3-1.5-.8 5 3.8-1.2-1.4 3.4L22 13l-5.3 2 .9 2.7-4.6-1.1V23h-2v-6.4l-4.6 1.1.9-2.7L2 13l3.4-1.8L4 7.8 7.8 9 7 4l3 1.5z"/></symbol>
+</defs></svg>
+
+<script>
+{
+const cmds=[
+  ["/등록","API 키를 등록하고 이 채널의 저녁 정리에 참여해요"],
+  ["/숙제","지금 남은 숙제를 보여줘요"],
+  ["/통계","이번 주(목요일부터) 성장·강화 기록을 보여줘요"],
+  ["/캐릭터","확인할 캐릭터를 다시 골라요"],
+  ["/본캐","본캐를 직접 정해요"],
+  ["/참여 · /빠지기","이 채널의 저녁 정리에 참여하거나 빠져요"],
+  ["/알림 · /알림끄기","정해진 시간에 나에게 남은 숙제를 알려줘요"],
+  ["/정리시간 · /정리끄기","채널의 정리 시간을 바꾸거나 꺼요 (채널 관리 권한)"],
+  ["/정리미리보기","채널 정리를 지금 바로 올려요 (알림 없음)"],
+  ["/사용량","오늘 내 키로 조회한 횟수를 보여줘요"],
+  ["/탈퇴","저장된 정보를 모두 삭제해요"],
+  ["/도움말","사용법을 다시 보여줘요"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("cmds").innerHTML=cmds.map(([c,d])=>`<tr><td><code>${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join("");
+
+for(const g of document.querySelectorAll(".gauge")){
+  const [n,t]=g.dataset.g.split(",").map(Number);
+  const cls=n>=t?"c g":"c o";
+  g.insertAdjacentHTML("beforeend",Array.from({length:t},(_,i)=>`<span class="${i<n?cls:"c"}"></span>`).join("")+` <b>${n}/${t}</b>`);
+}
+
+const svg=document.querySelector(".leaves");
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;let s=7;
+  const r=()=>(s=s*16807%2147483647)/2147483647;
+  let out="";
+  for(let i=0;i<14;i++){
+    const x=r()*W,y=r()*H,z=18+r()*34,a=r()*360,o=.1+r()*.16;
+    out+=`<g class="leaf" style="transform-origin:${x}px ${y}px;animation-delay:${(-r()*9).toFixed(1)}s"><use href="#mapleleaf" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" fill="#fff" opacity="${o.toFixed(2)}" transform="rotate(${a.toFixed(0)} ${x} ${y})"/></g>`;
+  }
+  svg.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
